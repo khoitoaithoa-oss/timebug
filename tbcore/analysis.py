@@ -4,6 +4,8 @@ import math
 from collections import defaultdict
 from statistics import median, pstdev
 
+from .pairs import pair_steps
+
 
 def percentile(ordered, percent):
     """Nearest rank on an already sorted sample."""
@@ -155,6 +157,7 @@ def compare(reference, candidate):
     b = by_phase(candidate)
     return {
         "overall": changes(reference, candidate),
+        "paired": pair_steps(reference, candidate),
         "phases": {k: changes(a[k], b[k]) for k in a if k in b},
         "added": [k for k in b if k not in a],
         "removed": [k for k in a if k not in b],
