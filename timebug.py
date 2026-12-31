@@ -17,8 +17,11 @@ def summarize(log):
         if not isinstance(row, dict):
             raise ValueError(f"row {index}: expected an object")
         seconds = row.get("seconds")
-        if (type(seconds) not in (int, float)
-                or not math.isfinite(seconds) or seconds <= 0):
+        if (
+            type(seconds) not in (int, float)
+            or not math.isfinite(seconds)
+            or seconds <= 0
+        ):
             raise ValueError(f"row {index}: seconds must be finite and positive")
         count = row.get("n")
         if type(count) is not int or count <= 0:
