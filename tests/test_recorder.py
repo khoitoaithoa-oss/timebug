@@ -82,9 +82,11 @@ class RecorderTests(unittest.TestCase):
     def test_nonpositive_or_nonfinite_elapsed(self):
         for end in [0, 1, float("nan"), float("inf")]:
             clock = Mock(side_effect=[1, end])
-            with self.assertRaises(ValueError):
-                with Recorder(self.buf, clock=clock).measure():
-                    pass
+            with (
+                self.assertRaises(ValueError),
+                Recorder(self.buf, clock=clock).measure(),
+            ):
+                pass
         self.assertEqual(self.buf.getvalue(), "")
 
     def test_metrics_validated_before_write(self):

@@ -294,6 +294,50 @@ def difference(diff):
             content += f"<p>Phases {key} · {safe(', '.join(diff[key]))}</p>"
     if not diff["overall"]["same_batch_sizes"]:
         content += '<p class="warning">Batch sizes or step counts differ. Compare like workloads.</p>'
+    pairs = diff["paired"]
+    content += f"<p>Matched {pairs['matched']} steps. {pairs['slower']} slower, {pairs['faster']} faster, {pairs['unchanged']} unchanged.</p>"
+    if pairs["steps"]:
+        content += "<details><summary>Matched steps by extra time</summary>"
+        content += table(
+            [
+                "Phase",
+                "Step",
+                "Samples",
+                "Before (s)",
+                "After (s)",
+                "Change (s)",
+                "Speedup",
+            ],
+            (
+                (
+                    p["phase"],
+                    p["step"],
+                    p["n"],
+                    p["before"],
+                    p["after"],
+                    p["change_seconds"],
+                    p["speedup"],
+                )
+                for p in pairs["steps"]
+            ),
+        )
+        content += "</details>"
+    if pairs["unmatched"]:
+        content += "<details><summary>Excluded step identifiers</summary>"
+        content += table(
+            ["Phase", "Step", "Reason", "Reference rows", "Current rows"],
+            (
+                (
+                    p["phase"],
+                    p["step"],
+                    p["reason"],
+                    p["reference_rows"],
+                    p["candidate_rows"],
+                )
+                for p in pairs["unmatched"]
+            ),
+        )
+        content += "</details>"
     return section("Comparison with reference", content)
 
 
