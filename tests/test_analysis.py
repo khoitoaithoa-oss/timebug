@@ -1,5 +1,5 @@
 import unittest
-from tbcore.reader import Step
+
 from tbcore.analysis import (
     analyze,
     check_limits,
@@ -11,6 +11,7 @@ from tbcore.analysis import (
     telemetry,
     windows,
 )
+from tbcore.reader import Step
 
 
 def series(*durations, phase="train", size=10):
@@ -73,10 +74,10 @@ class GroupTests(unittest.TestCase):
 
     def test_reject_empty_selection(self):
         for args in [
-            dict(skip=-1),
-            dict(skip=1),
-            dict(limit=0),
-            dict(phases=["absent"]),
+            {"skip": -1},
+            {"skip": 1},
+            {"limit": 0},
+            {"phases": ["absent"]},
         ]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 select(series(1), **args)

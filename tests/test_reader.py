@@ -1,8 +1,9 @@
+import unittest
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
-from tbcore.reader import from_json, load, read, Step
+
+from tbcore.reader import Step, from_json, load, read
 
 
 class ReaderTests(unittest.TestCase):
@@ -52,7 +53,13 @@ class ReaderTests(unittest.TestCase):
             self.assertEqual(read(file)[0].rate, 0.75)
 
     def test_aliases(self):
-        row = dict(n=2, global_step=20, task_id=2, peak_allocated_GiB=3.1, seconds=0.1)
+        row = {
+            "n": 2,
+            "global_step": 20,
+            "task_id": 2,
+            "peak_allocated_GiB": 3.1,
+            "seconds": 0.1,
+        }
         self.assertEqual(from_json([row]), [Step(20, 2, 0.1, "2", peak_gib=3.1)])
 
     def test_rejects_bad_optional_values(self):

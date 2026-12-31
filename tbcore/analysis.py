@@ -1,7 +1,7 @@
 """Timing statistics for batches of varying sizes."""
 
-from collections import defaultdict
 import math
+from collections import defaultdict
 from statistics import median, pstdev
 
 
@@ -19,15 +19,15 @@ def summary(rows):
     slowest = max(rows, key=lambda r: r.seconds)
     total = math.fsum(durations)
     samples = sum(r.n for r in rows)
-    return dict(
-        steps=len(rows),
-        samples=samples,
-        total_seconds=total,
-        samples_per_second=samples / total,
-        p95_seconds=percentile(durations, 95),
-        slowest_step=slowest.step,
-        slowest_seconds=slowest.seconds,
-    )
+    return {
+        "steps": len(rows),
+        "samples": samples,
+        "total_seconds": total,
+        "samples_per_second": samples / total,
+        "p95_seconds": percentile(durations, 95),
+        "slowest_step": slowest.step,
+        "slowest_seconds": slowest.seconds,
+    }
 
 
 def telemetry(rows):
@@ -112,27 +112,27 @@ def slow_steps(rows, factor=2.0):
         if ref is None or row.seconds < factor * ref:
             continue
         flagged.append(
-            dict(
-                row=index,
-                step=row.step,
-                phase=row.phase,
-                n=row.n,
-                seconds=row.seconds,
-                peer_median=ref,
-                ratio=row.seconds / ref,
-                excess_seconds=row.seconds - ref,
-            )
+            {
+                "row": index,
+                "step": row.step,
+                "phase": row.phase,
+                "n": row.n,
+                "seconds": row.seconds,
+                "peer_median": ref,
+                "ratio": row.seconds / ref,
+                "excess_seconds": row.seconds - ref,
+            }
         )
     return sorted(flagged, key=lambda r: -r["excess_seconds"])
 
 
 def analyze(rows, *, window=10, factor=2.0):
-    return dict(
-        overall=describe(rows),
-        phases={k: describe(v) for k, v in by_phase(rows).items()},
-        windows=list(windows(rows, window)),
-        slow_steps=slow_steps(rows, factor),
-    )
+    return {
+        "overall": describe(rows),
+        "phases": {k: describe(v) for k, v in by_phase(rows).items()},
+        "windows": list(windows(rows, window)),
+        "slow_steps": slow_steps(rows, factor),
+    }
 
 
 def compare(reference, candidate):
@@ -142,23 +142,23 @@ def compare(reference, candidate):
         before = summary(a)
         after = summary(b)
         speed = after["samples_per_second"] / before["samples_per_second"]
-        return dict(
-            reference=before,
-            candidate=after,
-            throughput_ratio=speed,
-            throughput_change_pct=(speed - 1) * 100,
-            p95_change_pct=(after["p95_seconds"] / before["p95_seconds"] - 1) * 100,
-            same_batch_sizes=[r.n for r in a] == [r.n for r in b],
-        )
+        return {
+            "reference": before,
+            "candidate": after,
+            "throughput_ratio": speed,
+            "throughput_change_pct": (speed - 1) * 100,
+            "p95_change_pct": (after["p95_seconds"] / before["p95_seconds"] - 1) * 100,
+            "same_batch_sizes": [r.n for r in a] == [r.n for r in b],
+        }
 
     a = by_phase(reference)
     b = by_phase(candidate)
-    return dict(
-        overall=changes(reference, candidate),
-        phases={k: changes(a[k], b[k]) for k in a if k in b},
-        added=[k for k in b if k not in a],
-        removed=[k for k in a if k not in b],
-    )
+    return {
+        "overall": changes(reference, candidate),
+        "phases": {k: changes(a[k], b[k]) for k in a if k in b},
+        "added": [k for k in b if k not in a],
+        "removed": [k for k in a if k not in b],
+    }
 
 
 def check_limits(stats, *, min_rate=None, max_p95=None, max_memory=None):
@@ -175,6 +175,11 @@ def check_limits(stats, *, min_rate=None, max_p95=None, max_memory=None):
             raise ValueError(f"invalid limit for {key}")
         if value is None or (value < bound if direction == "min" else value > bound):
             failures.append(
-                dict(metric=key, observed=value, limit=bound, direction=direction)
+                {
+                    "metric": key,
+                    "observed": value,
+                    "limit": bound,
+                    "direction": direction,
+                }
             )
     return failures

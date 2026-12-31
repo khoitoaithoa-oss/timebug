@@ -39,7 +39,7 @@ def identifier(value, field):
 
 def parse(row, index):
     if not isinstance(row, dict):
-        raise ValueError("expected an object")
+        raise TypeError("expected an object")
     step = identifier(row.get("step", row.get("global_step", index)), "step")
     phase = str(identifier(row.get("phase", row.get("task_id", "default")), "phase"))
     n = row.get("n")
@@ -77,7 +77,7 @@ def parse(row, index):
 def checked(row, index, location):
     try:
         return parse(row, index)
-    except (ValueError, OverflowError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f"{location}: {exc}") from exc
 
 
